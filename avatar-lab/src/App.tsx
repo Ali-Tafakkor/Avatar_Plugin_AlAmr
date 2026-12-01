@@ -1,8 +1,9 @@
-import React,{Component,Suspense,useCallback,useEffect,useRef,useState,type ReactNode} from 'react';
+import React,{Component,Suspense,useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
 import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {OrbitControls} from '@react-three/drei';
-import {Box3,Group,SRGBColorSpace,TextureLoader,Vector3,type Texture} from 'three';
+import {Box3,Group,PerspectiveCamera,SRGBColorSpace,TextureLoader,Vector3,type Texture} from 'three';
 import {WebGPURenderer} from 'three/webgpu';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {PlayerRig,createPlayerController,createFlatNavigationSurface,shouldRenderLocalAvatar} from '@al-amr-community/usr-1328ef22-14d5-4f87-992f-10c9540c9a86--player-rig';
 import {AvatarHybrid,type AvatarHybridHandle} from '@al-amr-community/usr-20dfea67-47be-4f4a-b48c-02c5f210a079--avatar03';
 import {applyOliveAppearance} from '../../avatar-olive-man/appearance.mjs';
@@ -15,6 +16,9 @@ import {applyElderAppearance} from '../../avatar-elder-man/appearance.mjs';
 import elderFaceUrl from '../../avatar-elder-man/assets/elder-face-albedo.png?url';
 import elderClothingUrl from '../../avatar-elder-man/assets/elder-clothing-albedo.jpg?url';
 import {SpeechPanel} from './SpeechPanel';
+import {mountAva,disposeAva} from '../../avatar-female/ava/appearance.mjs';
+import {avaColors} from '../../avatar-female/ava/colors.mjs';
+import avaUrl from '../../avatar-female/ava/ava.glb?url';
 import {AvatarColorPanel} from './AvatarColorPanel';
 import {AvatarTurntable} from './AvatarTurntable';
 import {getGarmentBody,mountAvatarColors} from './avatar-color-materials.mjs';
@@ -25,13 +29,20 @@ import './avatar-studio.css';
 const url=(p:string)=>new URL('./'+p,document.baseURI).href;
 const nav=createFlatNavigationSurface(0,{minX:-25,maxX:25,minZ:-25,maxZ:25});
 const movement={walkSpeed:5,sprintSpeed:9,jumpSpeed:5.6,gravity:18.8,acceleration:12,deceleration:16};
+// Player Rig measures gait speed over at most 100 ms. Integrate the same
+// interval on slower frames so Ava's sprint is classified as a run.
+const avaMovement={...movement,maxDeltaSeconds:.1};
 const feelings={neutral:'خنثی',smile:'لبخند',laugh:'خنده',sad:'ناراحتی',angry:'اخم',surprise:'تعجب'};
 const poses={auto:'طبیعی',open:'باز',relaxed:'راحت',fist:'مشت',point:'اشاره',pinch:'گرفتن ظریف'};
 const digits={thumb:'شست',index:'اشاره',middle:'میانی',ring:'حلقه',pinky:'کوچک'};
-const characters={purple:'جوان بنفش‌پوش',olive:'مرد سبزپوش',blue:'مرد آبی‌پوش',elder:'پیرمرد عینکی'};
+const characters={purple:'جوان بنفش‌پوش',olive:'مرد سبزپوش',blue:'مرد آبی‌پوش',elder:'پیرمرد عینکی',ava:'آوا با مانتوی سرمه‌ای'};
 type Character=keyof typeof characters;
+const requestedCharacter=new URLSearchParams(location.search).get('character');
+const initialCharacter:Character=requestedCharacter==='ava'?'ava':'purple';
 type MountedAppearance={
   texture?:Texture;
+  update?:(turntable:boolean,deltaSeconds:number)=>void;
+  setClay?:(enabled:boolean)=>void;
   dispose?:()=>void;
   colors?:ReturnType<typeof mountAvatarColors>;
 };
@@ -44,6 +55,7 @@ function loadPalettes(): Partial<Record<Character,AvatarPalette>> {
 }
 const defaultPalette: AvatarPalette={};
 const appearances={
+  ava: null,
   purple: null,
   olive: {face:oliveFaceUrl,clothing:oliveClothingUrl,apply:applyOliveAppearance},
   blue: {face:blueFaceUrl,clothing:blueClothingUrl,apply:applyBlueAppearance},
@@ -65,6 +77,16 @@ class Boundary extends Component<{children:ReactNode},{error:string|null}>{
 function WorldPose({controller,group,drive}:{controller:any;group:React.RefObject<Group|null>;drive:boolean}){
   useFrame(()=>{const p=controller.getPoseSnapshot();if(group.current){group.current.position.fromArray(p.position);if(p.orientation)group.current.quaternion.fromArray(p.orientation);else group.current.rotation.y=p.yaw;group.current.visible=!drive||shouldRenderLocalAvatar(controller.getCameraSnapshot());}},.5);return null;
 }
+function StudioProjection(){
+  const {camera,size}=useThree();
+  useLayoutEffect(()=>{
+    if(camera instanceof PerspectiveCamera&&size.width>0&&size.height>0){
+      camera.aspect=size.width/size.height;
+      camera.updateProjectionMatrix();
+    }
+  },[camera,size.width,size.height]);
+  return null;
+}
 function InspectionCamera({avatar,controls,view,angle,request,ready}:{avatar:any;controls:any;view:string;angle:string;request:number;ready:boolean}){
   const {camera}=useThree();
   useEffect(()=>{
@@ -72,17 +94,26 @@ function InspectionCamera({avatar,controls,view,angle,request,ready}:{avatar:any
     const r=avatar.current?.getRuntime();if(!r)return;r.root.updateWorldMatrix(true,true);
     let target=new Vector3(0,.95,0),distance=4.4;
     if(view==='face'){
-      const head=r.face.bindings.find((b:any)=>b.node.name==='AvatarHead')?.node;
-      if(head){
+      const avaFocus=r.root.getObjectByName('AvaFaceFocus');
+      const head=r.root.getObjectByName('NavyWomanFace')??r.face.bindings.find((b:any)=>b.node.name==='AvatarHead')?.node;
+      if(avaFocus)avaFocus.getWorldPosition(target);
+      else if(head){
         const bounds=new Box3().setFromObject(head,true);
         r.root.traverse((part:Group)=>{if(part.userData.avatarInspectionHair) bounds.expandByObject(part,true);});
         target=bounds.getCenter(new Vector3());
       }
-      distance=.83;
+      distance=avaFocus ? .60 : .83;
     }else if(view==='neckline'){
       const neck=r.body.bones.get('head');
       if(neck)target=neck.getWorldPosition(new Vector3()).add(new Vector3(0,-.070,0));distance=.48;
     }else if(view==='left'||view==='right'){
+      const visibleHand=r.root.getObjectByName(view==='left'?'ManteauLeftHand':'ManteauRightHand');
+      if(visibleHand){
+        const bounds=new Box3().setFromObject(visibleHand,true);
+        const yaw=(view==='left'?1:-1)*Math.PI*.5+(angle==='back'?Math.PI:angle==='side'?Math.PI/2:angle==='quarter'?Math.PI/4:0);
+        target=bounds.getCenter(new Vector3());camera.position.copy(target).add(new Vector3(Math.sin(yaw)*.39,.018,Math.cos(yaw)*.39));
+        controls.current.target.copy(target);controls.current.update();return;
+      }
       const h=r.hands?.hands[view],hand=h?.mesh;
       if(hand){target=new Box3().setFromObject(hand,true).getCenter(new Vector3());const offset=h.viewNormal.clone().transformDirection(h.mount.matrixWorld);const radial=target.clone().sub(avatar.current.getRoot().getWorldPosition(new Vector3()));radial.y=0;if(offset.dot(radial)<0)offset.negate();const along=new Vector3(0,1,0);const yaw=angle==='back'?Math.PI:angle==='side'?Math.PI/2:angle==='quarter'?Math.PI/4:0;offset.applyAxisAngle(along,yaw);const box=hand.geometry.boundingBox.clone().applyMatrix4(hand.matrixWorld),size=box.getSize(new Vector3());target=box.getCenter(new Vector3());const right=new Vector3(0,1,0).cross(offset).normalize(),up=offset.clone().cross(right).normalize(),extent=(axis:any)=>Math.abs(axis.x)*size.x+Math.abs(axis.y)*size.y+Math.abs(axis.z)*size.z,tan=Math.tan(((camera as any).fov??32)*Math.PI/360),aspect=(camera as any).aspect??1;const distance=Math.max(extent(up)/(2*tan),extent(right)/(2*tan*aspect))*1.14+extent(offset)*.5;camera.position.copy(target).addScaledVector(offset,distance);controls.current.target.copy(target);controls.current.update();return;}distance=.48;
     }
@@ -110,6 +141,10 @@ function Monitor({avatar,character,ready,benchRequest,onBenchmark}:{avatar:any;c
       diag.metrics={...summarizeSamples(buffer.current),rendererMemory:{...renderer.info.memory},drawCalls:renderer.info.render.drawCalls,renderedTriangles:renderer.info.render.triangles,
         jsHeapBytes:(performance as any).memory?.usedJSHeapSize??null,canvas:[renderer.domElement.width,renderer.domElement.height],dpr:renderer.getPixelRatio(),cameraDistance:camera.position.distanceTo(new Vector3(0,.95,0)),timestampSupported:!!(renderer.backend as any).trackTimestamp};
       diag.avatar=ready?{...s,weights:s?.weights,inventory:inventoryAvatar(avatar.current?.getRoot()),rootPosition:avatar.current?.getRoot()?.getWorldPosition(new Vector3()).toArray()}:null;buffer.current=[];
+      if(diag.avatar&&character==='ava'){
+        const model=avatar.current?.getRoot()?.getObjectByName('AvaMetricSpace')?.userData.inspect?.();
+        if(model){diag.avatar.ava=model;diag.avatar.morphCount=model.morphs;}
+      }
       if(bench.current){diag.benchmark={status:'running',elapsedSeconds:(now-bench.current.started)/1000};
         if(now-bench.current.started>=10000){const report={date:new Date().toISOString(),kind:'single-avatar-visible-page-10s',...summarizeSamples(bench.current.samples),renderer:diag.renderer,metrics:diag.metrics,inventory:diag.avatar.inventory,handRig:s?.hands,clothing:s?.clothing,hardware:{cores:navigator.hardwareConcurrency,memoryGiB:(navigator as any).deviceMemory??null,userAgent:navigator.userAgent},notes:['CPU timings are JS update and render submission, not OS utilization.','GPU time is timestamp-query render pass time when supported.','Renderer GPU memory is tracked allocations, not total VRAM or process RAM.']};diag.benchmark={status:'complete',report};bench.current=null;onBenchmark(report);}}
     }
@@ -120,13 +155,18 @@ const fmt=(v:number|undefined|null,n=1)=>Number.isFinite(v)?v!.toLocaleString('f
 const mb=(v:number|undefined|null)=>Number.isFinite(v)?fmt(v!/1048576)+' MiB':'—';
 function saveReport(report:any){const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download='avatar-performance.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),1000);}
 
+function GarmentFrame({appearance,turntable}:{appearance:React.RefObject<MountedAppearance|null>;turntable:boolean}){
+  useFrame((_,dt)=>appearance.current?.update?.(turntable,dt),.85);
+  return null;
+}
 export function App(){
   const avatar=useRef<AvatarHybridHandle|null>(null),world=useRef<Group|null>(null),controls=useRef<any>(null);
   const turntablePivot=useRef<Group|null>(null);
-  const [character,setCharacter]=useState<Character>('purple');
+  const [character,setCharacter]=useState<Character>(initialCharacter);
+  const [clay,setClay]=useState(false);
   const [palettes,setPalettes]=useState(loadPalettes);
   const [rotationPaused,setRotationPaused]=useState(false);
-  const selected=useRef<Character>('purple'), appearance=useRef<MountedAppearance|null>(null);
+  const selected=useRef<Character>(initialCharacter), appearance=useRef<MountedAppearance|null>(null);
   const [controller]=useState(()=>createPlayerController({position:[0,0,0],yaw:0}));
   const [ready,setReady]=useState(false),[view,setView]=useState('body'),[angle,setAngle]=useState('front'),[request,setRequest]=useState(0),[drive,setDrive]=useState(false);
   const [tab,setTab]=useState('hands'),[emotion,setEmotion]=useState('neutral'),[pose,setPose]=useState('auto'),[side,setSide]=useState<'both'|'left'|'right'>('both');
@@ -151,19 +191,28 @@ export function App(){
     const handle=avatar.current,runtime=handle?.getRuntime();
     if(!handle||!runtime)return;
     const atlas=getGarmentBody(runtime)?.material.map;
-    if(!atlas){onError(new Error('بافت اصلی پوشش آواتار پیدا نشد.'));return;}
+    if(character!=='ava'&&!atlas){onError(new Error('بافت اصلی پوشش آواتار پیدا نشد.'));return;}
     clearAppearance();
     const owned:MountedAppearance={};appearance.current=owned;
     const markReady=()=>{
-      owned.colors=mountAvatarColors(runtime,atlas,character);
+      if(character!=='ava'&&atlas)owned.colors=mountAvatarColors(runtime,atlas,character);
       const expression=character==='olive'?{name:'smile' as const,intensity:.50}
         :{name:'neutral' as const,intensity:character==='blue'||character==='elder'?.35:.75};
       handle.setEmotion(expression.name);handle.setIntensity(expression.intensity);
       handle.setFaceOptions({blinkEnabled:true,gazeEnabled:false,microEnabled:true});
       setEmotion(expression.name);setIntensity(expression.intensity);runtime.root.visible=true;
-      diag.ready=true;setReady(true);void window.alamr?.runtime.progress({ratio:.85});
+      diag.character=character;diag.ready=true;setReady(true);void window.alamr?.runtime.progress({ratio:.85});
     };
     const design=appearances[character];
+    if(character==='ava'){
+      runtime.root.visible=false;
+      void new GLTFLoader().loadAsync(avaUrl).then(({scene})=>{
+        if(appearance.current!==owned){disposeAva(scene);return;}
+        const model=mountAva(runtime,scene);
+        owned.colors=model;owned.update=model.update;owned.setClay=model.setClay;markReady();
+      }).catch((error:Error)=>{if(appearance.current===owned){clearAppearance();onError(error);}});
+      return;
+    }
     if(!design){markReady();return;}
     runtime.root.visible=false;
     void new TextureLoader().loadAsync(design.clothing).then(texture=>{
@@ -184,7 +233,7 @@ export function App(){
     if(next===selected.current)return;
     selected.current=next;
     inspect('body');controller.teleport([0,0,0],0);clearAppearance();
-    setReady(false);setEmotion('neutral');setIntensity(.75);setPose('auto');setSide('both');setCurls({});setIsolated(false);
+    setReady(false);setClay(false);setEmotion('neutral');setIntensity(.75);setPose('auto');setSide('both');setCurls({});setIsolated(false);
     setReport(null);setBenchRequest(0);
     Object.assign(diag,{ready:false,errors:[],avatar:null,metrics:null,benchmark:null,character:next});
     setStats({...diag});setCharacter(next);
@@ -214,19 +263,23 @@ export function App(){
     try { localStorage.setItem(paletteKey,JSON.stringify(next)); } catch { /* Private host storage can be unavailable. */ }
   };
   const metrics=stats.metrics,inv=stats.avatar?.inventory;
-  useEffect(()=>{const r=avatar.current?.getRuntime();if(!r)return;r.root.traverse((n:any)=>{if(n.isMesh)n.visible=!(isolated&&(view==='left'||view==='right'))||n.name===(view==='left'?'DetailedLeftHand':'DetailedRightHand');});},[isolated,view,ready]);
+  useEffect(()=>{const r=avatar.current?.getRuntime();if(!r)return;const hand=(character==='ava'?'Manteau':'Detailed')+(view==='left'?'LeftHand':'RightHand');r.root.traverse((n:any)=>{if(n.isMesh)n.visible=!n.userData.avatarMotionOnly&&(!(isolated&&(view==='left'||view==='right'))||n.name===hand);});},[isolated,view,ready,character]);
+  useEffect(()=>{if(ready)appearance.current?.setClay?.(clay&&!colorMode);},[ready,clay,colorMode]);
   return <main className="avatar-studio"><section className="studio-view" aria-label={characters[character]}>
     <Boundary><Canvas shadows={shadows} dpr={quality} camera={{position:[0,1,4.4],fov:32,near:.008,far:100}} gl={createRenderer}>
+      <StudioProjection/>
       <color attach="background" args={['#dce1df']}/><hemisphereLight args={['#f6f3ee','#69716c',1.5]}/>
-      <directionalLight position={[1.5,4,5]} intensity={2.6} castShadow={shadows} shadow-mapSize={[2048,2048]} shadow-normalBias={.006}/>
+      <directionalLight position={[1.5,4,5]} intensity={2.6} castShadow={shadows} shadow-mapSize={[2048,2048]} shadow-normalBias={character==='ava' ? .001 : .006}/>
+      {character==='ava'&&<directionalLight position={[-.9,1.8,4]} intensity={.48} color="#fff4e9"/>}
       <directionalLight position={[-3,2,2]} intensity={.7} color="#e6eeff"/><directionalLight position={[2,3,-3]} intensity={1.3} color="#fff1df"/>
       <mesh rotation-x={-Math.PI/2} receiveShadow><planeGeometry args={[100,100]}/><meshStandardMaterial color="#d0d6d2" roughness={.92}/></mesh>
-      {drive&&<PlayerRig controller={controller} navigation={nav} movement={movement} avatar={<></>} onAnimationFrame={v=>avatar.current?.setLocomotion(v)} camera={{initialDistance:4.4,minDistance:.5,maxDistance:20,targetHeight:.95}}/>}
+      {drive&&<PlayerRig controller={controller} navigation={nav} movement={character==='ava'?avaMovement:movement} avatar={<></>} onAnimationFrame={v=>avatar.current?.setLocomotion(v)} camera={{initialDistance:4.4,minDistance:.5,maxDistance:20,targetHeight:.95}}/>}
       <group ref={turntablePivot}><group ref={world}><WorldPose controller={controller} group={world} drive={drive}/><Suspense fallback={null}>
-        <AvatarHybrid key={character} ref={avatar} controller={controller} navigation={nav} rotationY={0} legacyModelUrl={url('avatar-hybrid/legacy.gltf')} textureUrl={url('avatar-hybrid/image-0.png')}
+        <AvatarHybrid key={character} ref={avatar} height={character==='ava'?1.70:undefined} controller={controller} navigation={nav} rotationY={0} legacyModelUrl={url('avatar-hybrid/legacy.gltf')} textureUrl={url('avatar-hybrid/image-0.png')}
           modelUrl={url('avatar-v2/avatar.gltf')} motionsUrl={url('avatar-v2/motions.json')} faceAlbedoUrl={appearances[character]?.face??url('appearance/face-albedo.png')} onReady={onReady} onError={onError}/>
       </Suspense></group></group>
       {colorMode&&<AvatarTurntable avatar={avatar} pivot={turntablePivot} paused={rotationPaused} ready={ready}/>}
+      {character==='ava'&&<GarmentFrame appearance={appearance} turntable={colorMode}/>}
       {!drive&&!colorMode&&<><OrbitControls ref={controls} makeDefault minDistance={.08} maxDistance={20} enableDamping dampingFactor={.15}/><InspectionCamera avatar={avatar} controls={controls} view={view} angle={angle} request={request} ready={ready}/></>}
       <Monitor avatar={avatar} character={character} ready={ready} benchRequest={benchRequest} onBenchmark={setReport}/>
     </Canvas></Boundary>
@@ -242,7 +295,8 @@ export function App(){
     <div className="studio-grid" hidden={colorMode}>{Object.entries({body:'تمام‌قد',face:'چهره',left:'دست چپ',right:'دست راست',neckline:'نمای نزدیک یقه'}).map(([key,label])=><button key={key} aria-pressed={!drive&&view===key} onClick={()=>inspect(key)}>{label}</button>)}</div>
     <div className="studio-angles" hidden={colorMode}>{Object.entries({front:'روبه‌رو',quarter:'سه‌رخ',side:'نیم‌رخ',back:'پشت'}).map(([key,label])=><button key={key} aria-pressed={angle===key} onClick={()=>{setAngle(key);setRequest(v=>v+1);}}>{label}</button>)}</div>
     <nav className="studio-tabs">{Object.entries({colors:'رنگ ظاهری',hands:'دست و انگشت',face:'چهره و حرکت',resources:'منابع سیستم'}).map(([key,label])=><button key={key} aria-pressed={tab===key} onClick={()=>chooseTab(key)}>{label}</button>)}</nav>
-    {colorMode&&<AvatarColorPanel key={character} palette={palette} ready={ready} paused={rotationPaused}
+    {character==='ava'&&!colorMode&&<label className="studio-check"><input type="checkbox" checked={clay} onChange={e=>setClay(e.target.checked)}/>نمای حجمی بدون بافت</label>}
+    {colorMode&&<AvatarColorPanel key={character} options={character==='ava'?avaColors:undefined} palette={palette} ready={ready} paused={rotationPaused}
       onPause={()=>setRotationPaused(value=>!value)} onChange={updatePalette}/>}
     <div hidden={tab!=='hands'}><label className="studio-check"><input type="checkbox" checked={isolated} onChange={e=>setIsolated(e.target.checked)}/>نمای مستقل دست برای بررسی کف و پشت</label><h2>حالت دست‌ها</h2><div className="studio-grid">{Object.entries(poses).map(([key,label])=><button key={key} aria-pressed={pose===key} disabled={!ready} onClick={()=>choosePose(key)}>{label}</button>)}</div>
       <label className="studio-select">اعمال روی <select value={side} onChange={e=>{setSide(e.target.value as any);setCurls({});}}><option value="both">هر دو دست</option><option value="left">دست چپ</option><option value="right">دست راست</option></select></label>

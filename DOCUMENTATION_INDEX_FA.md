@@ -1,11 +1,13 @@
 # نمایهٔ مستندات پروژهٔ آواتار الامر
 
-## مسیرهای جاری — ۱۶ نوامبر ۲۰۲۶
+## مسیرهای جاری — ۱ دسامبر ۲۰۲۶
 
 - ترتیب مطالعه و متن شروع کار برای ایجنت. [نقطهٔ شروع](NEXT_AGENT_START_HERE.md)
-- چهار شخصیت، آخرین اصلاح هرکدام، شواهد و کار باقی‌مانده. [تحویل پروژه](PROJECT_HANDOFF.md)
+- تحویل شاخهٔ `avatar-v2`، وضعیت شخصیت‌ها، شواهد و مسیر ادامه. [تحویل پروژه](PROJECT_HANDOFF.md)
+- آوا، شخصیت زن پروژه، با حرکت تأییدشده و رنگ مستقل مانتو، مقنعه و کفش. [فایل GLB](avatar-female/ava/ava.glb) · [راهنمای استفاده و ساخت](avatar-female/ava/README_FA.md)
 - جوان بنفش، Plugin 0.1.4، نتیجهٔ گزارش مالک و بازخوانی کاتالوگ، ساخت ویندوز و قرارداد میزبان. [آخرین نسخه](LATEST_AVATAR_FA.md) · [گزارش انتشار](AVATAR_RELEASE_0_1_4_FA.md)
 - اجرای آزمایشگاه و پوشهٔ هر شخصیت. [اجرا](RUN_AVATAR_LAB_FA.md) · [سبزپوش](avatar-olive-man/README_FA.md) · [آبی‌پوش](avatar-blue-man/README_FA.md) · [عینکی](avatar-elder-man/README_FA.md)
+- انتخاب رنگ و پیش‌نمایش تمام‌قد در حالت A. [کنترل رنگ](avatar-lab/src/AvatarColorPanel.tsx) · [مواد و محدودهٔ رنگ](avatar-lab/src/avatar-color-materials.mjs) · [چرخش پیش‌نمایش](avatar-lab/src/AvatarTurntable.tsx)
 - کپی کاری هم‌نشین ۲، انتخاب چهار شخصیت، وضوح تطبیقی و پوشیدگی گردن. [تحویل میزبان](../CodexBase/MeetingRoom2_AlAmr/MettingRoom_Published/PROJECT_HANDOFF.md) · [گزارش گردن](AVATAR_NECK_OCCLUSION_IN_ROOM_FA.md)
 - ساخت شخصیت تازه، هندسهٔ مستقل چهره و بدن، پوشش از رفرنس و آزمون‌های پذیرش. [اسکیل 1.4.0 و متن تحویل](AVATAR_BUILDER_SKILL_HANDOFF_FA.md) · [ارزیابی اسکیل](AVATAR_SKILL_EVALUATION_FA.md)
 

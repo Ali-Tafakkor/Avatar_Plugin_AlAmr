@@ -1,0 +1,47 @@
+{
+  "renderer": "WebGL2",
+  "options": [
+    "purple",
+    "olive",
+    "blue",
+    "elder",
+    "ava"
+  ],
+  "baseline": {
+    "shirt": [
+      "#24283b",
+      "#24283b"
+    ],
+    "maghnaeh": [
+      "#3b3a3d"
+    ],
+    "shoes": [
+      "#ffffff",
+      "#292327",
+      "#242125",
+      "#282428"
+    ]
+  },
+  "colors": {
+    "shirt": [
+      "#4e6549",
+      "#4e6549"
+    ],
+    "maghnaeh": [
+      "#ab503b"
+    ],
+    "shoes": [
+      "#d1ae81",
+      "#8d7556",
+      "#7b654a",
+      "#927959"
+    ]
+  },
+  "reload": true,
+  "resetPerSlot": true,
+  "resetAll": true,
+  "independentMalePalette": true,
+  "walkAfterReset": true,
+  "oldLinkFallback": "purple",
+  "errors": []
+}

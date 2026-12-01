@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "measuredAt": "2026-11-18T04:32:50.550Z",
+  "measuredAt": "2026-12-01T19:53:53.546Z",
   "units": "bytes",
   "model": {
-    "bytes": 37385765,
-    "files": 32,
+    "bytes": 53564341,
+    "files": 33,
     "resources": [
       {
         "file": "appearance/face-albedo.png",
@@ -13,6 +13,10 @@
       {
         "file": "appearance/face-provenance.json",
         "bytes": 2427
+      },
+      {
+        "file": "assets/ava-CeTpPcQk.glb",
+        "bytes": 16178576
       },
       {
         "file": "assets/blue-clothing-albedo-BwNcQiMk.jpg",
@@ -215,8 +219,8 @@
     ]
   },
   "bundle": {
-    "bytes": 235051662,
-    "files": 63
+    "bytes": 251238861,
+    "files": 64
   },
-  "note": "Disk bytes. Model includes geometry, images and motion for all four avatars. Speech assets are optional runtime loads. GPU allocations and JS heap are measured separately in the live panel."
+  "note": "Disk bytes. Model includes geometry, images and motion for the available avatars. Speech assets are optional runtime loads. GPU allocations and JS heap are measured separately in the live panel."
 }

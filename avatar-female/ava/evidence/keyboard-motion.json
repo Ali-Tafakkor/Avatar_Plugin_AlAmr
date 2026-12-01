@@ -1,0 +1,53 @@
+{
+  "walk": {
+    "clip": "Walk",
+    "state": "walk",
+    "gait": {
+      "weight": 1,
+      "wristInwardMetres": {
+        "left": 0.04211632943067271,
+        "right": 0.07931803154595654
+      }
+    },
+    "position": [
+      0,
+      0,
+      -0.5400000000000001
+    ],
+    "errors": []
+  },
+  "run": {
+    "clip": "Run",
+    "state": "run",
+    "gait": {
+      "weight": 1,
+      "wristInwardMetres": {
+        "left": 0.03156659257585574,
+        "right": 0.11497102746743283
+      }
+    },
+    "position": [
+      0,
+      0,
+      -4.7250000000000005
+    ],
+    "errors": []
+  },
+  "idle": {
+    "clip": "Stand",
+    "state": "idle",
+    "gait": {
+      "weight": 0,
+      "wristInwardMetres": {
+        "left": 0,
+        "right": 0
+      }
+    },
+    "position": [
+      0,
+      0,
+      -8.15625
+    ],
+    "errors": []
+  }
+}

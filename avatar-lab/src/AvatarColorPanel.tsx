@@ -34,16 +34,22 @@ function HairPicker({ color, onChange }: { color?: string; onChange: (color: str
   </>;
 }
 
-export function AvatarColorPanel({ palette, ready, paused, onPause, onChange }: {
+const defaultSlots:ColorSlot[]=['shirt','trousers','shoes','hair'];
+type ColorOptions=Partial<Record<ColorSlot,{label:string;original:string}>>;
+
+export function AvatarColorPanel({ palette, ready, paused, onPause, onChange, options }: {
+  options?: ColorOptions;
   palette: AvatarPalette;
   ready: boolean;
   paused: boolean;
   onPause: () => void;
   onChange: (palette: AvatarPalette) => void;
 }) {
-  const [slot, setSlot] = useState<ColorSlot>('shirt');
+  const slots=options?Object.keys(options) as ColorSlot[]:defaultSlots;
+  const [slot, setSlot] = useState<ColorSlot>(slots[0]);
   const [hairPickerRevision, resetHairPicker] = useState(0);
   const color = palette[slot];
+  const label=options?.[slot]?.label??colorSlots[slot];
   const presets = slot === 'hair' ? hairColors : clothingColors;
   const choose = (value?: string) => {
     const next = { ...palette };
@@ -55,10 +61,10 @@ export function AvatarColorPanel({ palette, ready, paused, onPause, onChange }: 
   return <fieldset className="avatar-color-panel" disabled={!ready}>
     <legend>رنگ ظاهری</legend>
     <div className="avatar-color-slots" aria-label="بخش آواتار">
-      {(Object.keys(colorSlots) as ColorSlot[]).map(part =>
-        <button key={part} aria-pressed={slot === part} onClick={() => setSlot(part)}>{colorSlots[part]}</button>)}
+      {slots.map(part =>
+        <button key={part} aria-pressed={slot === part} onClick={() => setSlot(part)}>{options?.[part]?.label??colorSlots[part]}</button>)}
     </div>
-    <div className="avatar-swatches" role="group" aria-label={`رنگ‌های منتخب ${colorSlots[slot]}`}>
+    <div className="avatar-swatches" role="group" aria-label={`رنگ‌های منتخب ${label}`}>
       {presets.map(([name, hex]) => <button key={hex} className="avatar-swatch" aria-label={name} title={name}
         aria-pressed={color === hex} style={{ backgroundColor: hex }}
         onClick={() => { choose(hex); resetHairPicker(value => value + 1); }} />)}
@@ -66,15 +72,15 @@ export function AvatarColorPanel({ palette, ready, paused, onPause, onChange }: 
     <div className="avatar-color-selection">
       <span className="avatar-current-color" style={{ backgroundColor: color }} aria-hidden="true" />
       <output dir={color ? 'ltr' : 'rtl'}>{color ?? 'رنگ اصلی'}</output>
-      <button disabled={!color} onClick={() => { choose(); resetHairPicker(value => value + 1); }}>بازنشانی {colorSlots[slot]}</button>
+      <button disabled={!color} onClick={() => { choose(); resetHairPicker(value => value + 1); }}>بازنشانی {label}</button>
     </div>
     {slot === 'hair' ? <HairPicker key={hairPickerRevision} color={color} onChange={choose} />
-      : <label className="avatar-custom-color">رنگ دلخواه {colorSlots[slot]}
-        <input type="color" value={color ?? '#7c8280'} onInput={event => choose(event.currentTarget.value)} />
+      : <label className="avatar-custom-color">رنگ دلخواه {label}
+        <input type="color" value={color ?? options?.[slot]?.original ?? '#7c8280'} onInput={event => choose(event.currentTarget.value)} />
       </label>}
     <div className="avatar-color-actions">
       <button onClick={onPause}>{paused ? 'ادامهٔ چرخش' : 'توقف چرخش'}</button>
-      <button disabled={!Object.keys(palette).length} onClick={() => { onChange({}); resetHairPicker(value => value + 1); }}>بازنشانی همهٔ رنگ‌ها</button>
+      <button disabled={!slots.some(part=>palette[part])} onClick={() => { onChange({}); resetHairPicker(value => value + 1); }}>بازنشانی همهٔ رنگ‌ها</button>
     </div>
   </fieldset>;
 }

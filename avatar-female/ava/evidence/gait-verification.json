@@ -1,0 +1,178 @@
+{
+  "priorSha256": "36545c56d1f888e169fbffe133f0fad902958b1e28bba9c6823bf025ce08548e",
+  "finalSha256": "7633414b08dbdb995fe037ddc557488c9be4789396985e53927b3eba2161015e",
+  "bundleFile": "ava-CeTpPcQk.glb",
+  "bundleMatchesModel": true,
+  "unchangedSurfaceGeometryUVWeightsMorphsAndPigment": {
+    "AvaFace": "2382a54f1c154d74e7d8c72ccb8535a63a13d8f5497eccb86b3f5a882ccf3d1d",
+    "EyeballRight": "2daa292b3d0ab4521e9ce50607cd33324a7c3b7c8d1c10ddb46e07b129806d7a",
+    "IrisRight": "e693c1dbeac913beebbf1c09bd9dfeadd29b6e81c1bf1870d32b90f8235e7ec5",
+    "EyelashesRight": "3b15e489b36f5417bdce6223bdba1bd4215324e56a4dd8d8845b423f166bd0b7",
+    "EyeballLeft": "7a9ec9c4d71a0083d2d84e1f5458025b8fc71cbe30275311de0b0c32c131ccf2",
+    "IrisLeft": "a5aaed8a9e28af938f543bfea6d72c8450c7224598c0d043352ee9bfbba4e262",
+    "EyelashesLeft": "a8957e5a75387f0fa364e01ccffeac8493f7595bbb0b19662c31d574a6945bfc",
+    "Vermilion": "d755d111cdaa7782478437934014c0c533ce8d2ac96792755fa27a31c41657af",
+    "MouthInterior": "a980b172299d52a5b89763434df0ea4683441829e7a2247e0864ddb9b28fa62b",
+    "UpperDentition": "6f6b395751f8a2f3b37e210529050600e14cca27702d76157551e7444d969353",
+    "NostrilRight": "e0629e0843a0813c2225b882db0f2844a336889f5528abd19eb4318704b52a3d",
+    "NostrilLeft": "e5cf303954013e90970b1e4f40187fca4b6ac11bbc135c885d236a5b4b2c9a28",
+    "Eyebrows": "d61e6f03a3e8c96bf45242dd7903c0e6247ba1bc95a519f863e758ae7c12ec63",
+    "ManteauCoat": "f04a650307b586e8be4c70de700bdbb83a99787303302815a638a12a4bc1fea9",
+    "LeftManteauSleeve": "557a406aed19b5b6b2d43c1ebc3eb0bb97896c0b3e993ce63ed3503859afcad0",
+    "LeftCuffWrist": "446bcc3a71d8962e413ded2f35d1bcead4ce8bc1d8434665384fd5dda6667aa1",
+    "LeftTrouser": "4537afd5e83ee2d61a9c51abf222c60dc0b1f78e0f502f556e92136412f57ef9",
+    "RightManteauSleeve": "0e8186578422139bc0c741c9f0bf5d86850010485cb96864fff63aefde68aefb",
+    "RightCuffWrist": "7daf985dcabb0af4bdc45551010544994a79eb4e748504ecb48f4402d399aee6",
+    "RightTrouser": "4c0b02ac30beb6b1d1924b77ff7079428078362cd91e85a53e633ea6f49ad9d8",
+    "Maghnaeh": "3df33b85c63afc84cab485b51d84e26e33c5e9c22990e995816a8b9d99440e9d",
+    "ManteauLeftHand": "e61e6af538409e1c40fd4690c03aa980b4388d622fe41ea1768fdd1a450fe2ed",
+    "ManteauRightHand": "6ca98cbde7f56f9972499eb61958e47ac5dd2c40207ba03c6a9c2fa550cb66ef"
+  },
+  "unchangedBindJoints": 65,
+  "sideOrder": [
+    "left",
+    "right"
+  ],
+  "before": {
+    "Walk": {
+      "sampledPoses": 42,
+      "wristLateralMeanMm": [
+        290.21,
+        313.74
+      ],
+      "wristLateralMaxMm": [
+        310.51,
+        353.56
+      ],
+      "foreAftSwingMm": [
+        382.92,
+        462.3
+      ],
+      "handCoatMinVertexDistanceMm": [
+        55.95,
+        58.6
+      ],
+      "posesWithHandCoatTriangleIntersection": [
+        0,
+        0
+      ],
+      "lowestShoeMm": -4.819
+    },
+    "Run": {
+      "sampledPoses": 25,
+      "wristLateralMeanMm": [
+        298.03,
+        290.56
+      ],
+      "wristLateralMaxMm": [
+        405.69,
+        376.37
+      ],
+      "foreAftSwingMm": [
+        500.51,
+        510.61
+      ],
+      "handCoatMinVertexDistanceMm": [
+        82.62,
+        95.8
+      ],
+      "posesWithHandCoatTriangleIntersection": [
+        0,
+        0
+      ],
+      "lowestShoeMm": -19.771
+    }
+  },
+  "after": {
+    "Walk": {
+      "sampledPoses": 42,
+      "wristLateralMeanMm": [
+        252.31,
+        258.69
+      ],
+      "wristLateralMaxMm": [
+        268.37,
+        272.85
+      ],
+      "foreAftSwingMm": [
+        390.72,
+        483.82
+      ],
+      "handCoatMinVertexDistanceMm": [
+        15.81,
+        11.12
+      ],
+      "posesWithHandCoatTriangleIntersection": [
+        0,
+        0
+      ],
+      "lowestShoeMm": 0.056
+    },
+    "Run": {
+      "sampledPoses": 25,
+      "wristLateralMeanMm": [
+        249.29,
+        245.87
+      ],
+      "wristLateralMaxMm": [
+        275.71,
+        269.39
+      ],
+      "foreAftSwingMm": [
+        535.91,
+        543.77
+      ],
+      "handCoatMinVertexDistanceMm": [
+        21.83,
+        30.64
+      ],
+      "posesWithHandCoatTriangleIntersection": [
+        0,
+        0
+      ],
+      "lowestShoeMm": 0.25
+    }
+  },
+  "method": "Half-frame samples of both Blender NLA clips. Wrist position relative to the moving chest, triangle overlap between each posed hand and coat, and minimum height over every outsole and heel vertex.",
+  "studio": {
+    "renderer": "WebGL2",
+    "gait": {
+      "Walk": {
+        "weight": 1,
+        "wristInwardMetres": {
+          "left": 0.040594828003647256,
+          "right": 0.036648489770881656
+        }
+      },
+      "Run": {
+        "weight": 1,
+        "wristInwardMetres": {
+          "left": 0.004207803088562287,
+          "right": 0.03768420300548151
+        }
+      },
+      "Fly": {
+        "weight": 0,
+        "wristInwardMetres": {
+          "left": 0,
+          "right": 0
+        }
+      },
+      "HandRaise": {
+        "weight": 0,
+        "wristInwardMetres": {
+          "left": 0,
+          "right": 0
+        }
+      },
+      "Sitting": {
+        "weight": 0,
+        "wristInwardMetres": {
+          "left": 0,
+          "right": 0
+        }
+      }
+    },
+    "errors": []
+  }
+}

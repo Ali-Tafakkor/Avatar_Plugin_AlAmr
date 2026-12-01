@@ -1,4 +1,5 @@
 export const colorSlots = {
+  maghnaeh: 'مقنعه',
   shirt: 'لباس',
   trousers: 'شلوار',
   shoes: 'کفش',
